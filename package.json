@@ -1,0 +1,13 @@
+{
+  "name": "agent-team-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A platform for building AI agent teams for end-to-end delivery.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && node server.mjs",
+    "test": "npm run build && node test.mjs && node team-test.mjs"
+  }
+}
