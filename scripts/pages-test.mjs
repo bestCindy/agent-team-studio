@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import worker from '../dist/server/index.js'
-const site='https://team-studio-cc-82rx.xinycindy.chatgpt.site'
+const site='https://studio-api.invalid'
 const pages='https://bestcindy.github.io'
 const ui=fs.readFileSync('studio.html','utf8')
 const helper=ui.slice(ui.indexOf('const STUDIO_BACKEND='),ui.indexOf('const PW_MCP='))
