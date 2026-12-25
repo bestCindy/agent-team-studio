@@ -2949,12 +2949,16 @@ function recoveryNotice(r){
  if(!failure&&r.status)return ''
  if(failure||r.error){
   const problem=failure?last.at(-1)?.feedback||last.at(-1)?.output||'复验仍未通过':r.error
-  const next=failure?'请检查失败依据，调整需求或实现后重新发起。':r.syncFailed?'同步时会先查询已保存的进度。':r.needsModelKey?'请检查模型设置和额度。':m.wait==='runner'?(m.cloud?'请查看 GitHub 云端记录。':'请检查执行器和工作副本。'):'请核对当前节点的输入与配置。'
+  const next=failure?'请检查失败依据，调整需求或实现后重新发起。':r.syncFailed?'同步时会先查询已保存的进度。':r.needsModelKey?'请检查模型设置和额度。':m.wait==='runner'?(m.cloud?'请查看 GitHub 云端记录。':'请检查执行器和工作副本。'):/^自动补读/.test(problem)?'请重试当前步骤。无需粘贴源码或重新授权 GitHub。':'请核对当前节点的输入与配置。'
   const tried=m.recovery&&!r.syncFailed?'已自动修正或重试 '+m.recovery.attempt+' 次。':failure?'已返工 '+Math.min(r.rework,r.t.maxRework)+' 次。':''
   const history=last.map(h=>'<li>'+E(h.name+' · v'+h.round+' · '+(h.feedback||h.output).slice(0,250))+'</li>').join('')
   return '<div class="selfCare issue" role="alert"><strong>需要你处理 · '+E(step)+'</strong><p>'+E(problem)+'</p><span>'+tried+next+'</span>'+(history?'<details data-step="fix-history-'+r.id+'"><summary>最近的返工记录</summary><ol>'+history+'</ol></details>':'')+'</div>'
  }
  if(m.recovery)return '<div class="selfCare" role="status">'+(m.recovery.kind==='model'?'模型暂时不可用，正在重试':'结果未通过校验，正在自动修正')+' · '+m.recovery.attempt+' / 2</div>'
+ if(m.wait==='runner'&&m.request?.op==='read'&&m.request.reads?.length){
+  const files=[...new Set(m.request.reads.map(q=>q.path))]
+  return '<div class="selfCare" role="status"><strong>正在定位源码 · '+E(step)+'</strong><p>'+E(files.join('、'))+'</p><span>第 '+m.reads+' 轮读取 · '+m.request.reads.length+' 个片段</span></div>'
+ }
  if(m.cloud&&m.wait==='runner')return '<div class="selfCare"><strong>GitHub 云端执行中</strong><p>临时副本 · 请保持此页打开，及时处理审批。</p></div>'
  if(m.request?.op==='open'&&m.wait==='runner'){
   const l=r.gitLaunch,expired=l?.since&&Date.now()-l.since>=120000
