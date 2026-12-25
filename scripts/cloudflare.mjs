@@ -39,7 +39,8 @@ export async function provision(env, send = fetch) {
   requireValue(db.name === database && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(db.uuid), 'Invalid D1 binding')
   return {origin, config:{
     name:service, main:'dist/server/index.js', compatibility_date:'2025-11-01',
-    compatibility_flags:['nodejs_compat'], workers_dev:true, preview_urls:false,
+    // OIDC, model and MCP requests must reject redirects on this compatibility date.
+    compatibility_flags:['nodejs_compat','fetch_redirect_error'], workers_dev:true, preview_urls:false,
     vars:{STUDIO_REVISION:revision},
     d1_databases:[{binding:'DB', database_name:database, database_id:db.uuid, migrations_dir:'drizzle'}]
   }}

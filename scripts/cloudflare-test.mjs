@@ -33,6 +33,7 @@ test('Create D1 once, validate credentials and limit binding to the correct work
   assert.equal(fresh.config.d1_databases[0].database_id,db.uuid)
   assert.equal(fresh.config.d1_databases[0].binding,'DB')
   assert.equal(fresh.config.vars.STUDIO_REVISION,env.GITHUB_SHA)
+  assert.ok(fresh.config.compatibility_flags.includes('fetch_redirect_error'))
   assert.ok(!JSON.stringify(fresh).includes(env.CLOUDFLARE_API_TOKEN))
   await assert.rejects(provision({},fake()),/CLOUDFLARE_API_TOKEN/)
   await assert.rejects(provision(env,()=>Response.json({success:false},{status:403})),/HTTP 403/)
