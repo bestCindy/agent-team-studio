@@ -1,13 +1,23 @@
 {
-  "name": "agent-team-studio",
-  "version": "0.1.0",
+  "name": "agent-team-studio-runtime",
   "private": true,
   "type": "module",
-  "description": "A platform for building AI agent teams for end-to-end delivery.",
-  "engines": { "node": ">=22" },
   "scripts": {
-    "build": "node build.mjs",
+    "build": "bash scripts/build.sh",
+    "build:pages": "node scripts/build-pages.mjs",
     "start": "npm run build && node server.mjs",
-    "test": "npm run build && node test.mjs && node team-test.mjs"
+    "test:runtime": "npm run build && node --test scripts/*runtime*test.mjs",
+    "test": "npm run build && node scripts/validate-artifact.mjs && node --test scripts/*test.mjs",
+    "test:unit": "npm run build && node scripts/collect-unit.mjs",
+    "test:e2e": "npm run build && node --test scripts/*runtime-test.mjs"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.1.0",
+    "@langchain/langgraph": "^1.0.0",
+    "@langchain/openai": "^1.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
   }
 }

@@ -1,49 +1,36 @@
 # Agent Team Studio
 
-**Build Teams, Deliver Outcomes.**
+将现实团队的角色、专业能力、任务依赖、协作规则和交付标准抽象为可配置的 Agent Team，实现从需求到成果的端到端交付。
 
-A platform for building AI agent teams for end-to-end delivery.
+[打开 Studio](https://bestcindy.github.io/agent-team-studio/) · [Studio 研发团队](https://bestcindy.github.io/agent-team-studio/#studio-team) · [部署记录](https://github.com/bestCindy/agent-team-studio/actions/workflows/pages.yml) · [运行原理](RUNTIME.md)
 
-Agent Team Studio enables business users and engineers to define reusable teams with clear roles, skills, tool bindings, handoffs, delivery criteria, review loops and human approval gates.
+## 使用
 
-## Product workflow
+- 从模板或一段需求创建团队。点击流程节点，设置角色、技能、工具、交付物和验收标准，按需设置交接、退回、重试与人工审批。
+- 在团队会话中提交任务，查看任务树、证据和返工记录。业务团队可先试用示例。真实调用需要自备模型密钥，部分工具还需要相应授权。
+- Studio 研发团队固定使用本仓库 main。Task Manager 分流缺陷和新需求，产品经理澄清需求，技术架构师参与评估。高风险改动需独立评审和人工派工批准。通过代码评审、增量单测覆盖率检查和 E2E 后，由用户批准推送独立分支并创建 PR。不会自动合并。
 
-1. **Build** — Create a team from a task description or a starter template.
-2. **Design** — Configure member responsibilities, Skills, MCP references, deliverables and acceptance criteria.
-3. **Validate** — Try a team in the chat workspace, see progress, handoffs, review feedback, revisions and approval steps.
-4. **Export** — Save the team configuration for integration with a compatible runtime.
+## 本地开发
 
-## Run locally
+使用 Node.js 24、npm、Git 和 Bash。运行以下命令，在浏览器打开 http://127.0.0.1:4173 。
 
-Requires Node.js 22 or later. No third-party npm packages are required.
-
-```bash
+```sh
+npm ci
 npm start
 ```
 
-Open http://127.0.0.1:4173 in your browser.
+本地服务使用内存 SQLite，进程退出后任务检查点清空。线上云端执行器仅连接正式服务。测试使用隔离仓库与模拟模型，无需真实密钥。
 
-The built-in demonstration teams can run with predefined offline responses. For live text generation, enter your own compatible API key in Model Settings. The current provider is DeepSeek; requests are made through the local backend to its API and may incur usage charges. Never include confidential data or credentials in task prompts.
-
-```bash
+```sh
+npm run test:unit
+npm run test:e2e
 npm test
+npm run build:pages
 ```
 
-## Project structure
+## 代码与部署
 
-| File | Purpose |
-| --- | --- |
-| `studio.html` | UI, team editor, chat workspace, orchestration and export |
-| `worker.js` | Fetch-compatible generation API |
-| `build.mjs` | Bundles the interface and API runtime |
-| `server.mjs` | Local development HTTP adapter |
-| `test.mjs` | API contract, validation and local storage tests |
-| `team-test.mjs` | Multi-agent handoff, review, rework and delivery tests |
-
-## Current scope
-
-This is a functional prototype of team definition and text-based delivery validation, with three demonstration teams. Skill and MCP imports and bindings are team configuration assets; external tool execution and production deployment are not yet supported. The export is a prototype JSON schema. Integration with a target runtime requires an adapter.
-
-Team definitions are saved in the current browser. Live conversations are session-local, and the optional model key is stored in the current browser using an encrypted record; it is not included in exported team files. The local server is intended for personal development and demonstrations, not production use.
-
-API and workflow tests use stubbed model responses; they do not certify real model quality or production reliability.
+- 前端源文件为 studio.html 和 studio-mobile.css。main 更新后，Studio Pages 工作流构建并验证前端，将 dist/pages 发布到 GitHub Pages。可将 [线上版本号](https://bestcindy.github.io/agent-team-studio/revision.txt) 与 main 的完整提交 SHA 比对。
+- 服务端源码位于 worker/，数据库迁移位于 drizzle/。LangGraph 负责调度，LangChain 负责模型调用。Pages 通过 HTTPS 访问独立托管的 [Studio 服务端](https://team-studio-cc-82rx.xinycindy.chatgpt.site/api/health)。服务端修改需单独部署，并绑定 D1 数据库 DB。
+- Studio Cloud 工作流仅允许本仓库 main 的手动调度，由有权限的维护者发起。连接码留空时仅自检。仅仓库维护者可以用自己的细粒度令牌连接本仓库，权限限定为该仓库的 Actions 读写。
+- 浏览器按站点保存授权。更换域名或设备后需重新配置。切勿向聊天、源码或提交记录写入密钥。公开仓库的提交、PR 和工作流日志可供他人查看。真实执行时，选定源码和验证摘要会发送给 Studio 服务端及模型服务。
