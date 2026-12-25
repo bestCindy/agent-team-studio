@@ -3,11 +3,10 @@ import { runtimeApi } from './runtime.ts';
 const policy='你为业务人员设计交付流程。只返回 JSON 对象。使用用户的语言，职责具体，验收要可核对。不得声称工具已连通，不编造事实。格式如下，back 是从 0 开始的退回节点序号，审核只能退给之前的执行节点，其他填 0。kind 只能是执行、审核、人工。prompt 是可独立执行的角色系统提示词，写明步骤、边界、缺信息怎么办。maxRework 是全流程返工上限 1 到 5，默认 2。skillNames 和 toolRefs 只能从用户提供的目录逐字选取，没有匹配则留空数组。示例结构 {"name":"团队名称","input":"输入材料名","goal":"交付目标","maxRework":2,"steps":[{"role":"编辑","kind":"执行","job":"根据素材写稿","out":"初稿","gate":"每条数据均附来源","proof":"引用清单","prompt":"核对来源后写稿，缺失数据标记待补。","back":0,"skillNames":[],"toolRefs":[]}]}。'
 function reply(data,status=200){return Response.json(data,{status,headers:{'cache-control':'no-store'}})}
 const PAGES_ORIGIN='https://bestcindy.github.io'
-const SITE_ORIGIN='https://team-studio-cc-82rx.xinycindy.chatgpt.site'
 const API_PATHS=new Set(['/api/generate','/api/mcp','/api/github-mcp','/api/health','/api/runs/create','/api/runs/step','/api/runs/state','/api/runs/cloud','/api/runs/claim'])
 const PRE_HEADER_NAMES=new Set(['content-type','x-ds-key','x-mcp-key'])
 function apiOriginAllowed(origin,url){
- return origin===url.origin||origin===SITE_ORIGIN||origin===PAGES_ORIGIN
+ return origin===url.origin||origin===PAGES_ORIGIN
 }
 function withCors(response,origin){
  const headers=new Headers(response.headers)
@@ -28,7 +27,7 @@ export default {async fetch(req,env){
   if(!origin||method!==allowedMethod||headers.some(h=>!PRE_HEADER_NAMES.has(h)))return withCors(reply({error:'预检请求不支持'},403),origin)
   return withCors(new Response(null,{status:204,headers:{'Access-Control-Allow-Methods':allowedMethod,'Access-Control-Allow-Headers':'Content-Type, X-DS-Key, X-MCP-Key','Access-Control-Max-Age':'600','Cache-Control':'no-store','Vary':'Access-Control-Request-Method, Access-Control-Request-Headers'}}),origin)
  }
- if(url.pathname==='/api/health'&&req.method==='GET')return withCors(reply({status:'ok',scope:'all-teams',modelAdapter:'langchain',services:['generate','mcp','github-mcp-readonly','langgraph-runs'],runtime:env?.DB?'langgraph-d1':'unavailable',authentication:'bring-your-own-key'}),origin)
+ if(url.pathname==='/api/health'&&req.method==='GET')return withCors(reply({status:'ok',revision:env?.STUDIO_REVISION||'local',scope:'all-teams',modelAdapter:'langchain',services:['generate','mcp','github-mcp-readonly','langgraph-runs'],runtime:env?.DB?'langgraph-d1':'unavailable',authentication:'bring-your-own-key'}),origin)
  if(url.pathname.startsWith('/api/runs/'))return withCors(await runtimeApi(req,env,(r)=>handle(r,new URL(r.url))),origin)
  return withCors(await handle(req,url),origin)
 }}

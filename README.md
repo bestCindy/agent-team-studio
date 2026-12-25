@@ -30,7 +30,21 @@ npm run build:pages
 
 ## 代码与部署
 
-- 前端源文件为 studio.html 和 studio-mobile.css。main 更新后，Studio Pages 工作流构建并验证前端，将 dist/pages 发布到 GitHub Pages。可将 [线上版本号](https://bestcindy.github.io/agent-team-studio/revision.txt) 与 main 的完整提交 SHA 比对。
-- 服务端源码位于 worker/，数据库迁移位于 drizzle/。LangGraph 负责调度，LangChain 负责模型调用。Pages 通过 HTTPS 访问独立托管的 [Studio 服务端](https://team-studio-cc-82rx.xinycindy.chatgpt.site/api/health)。服务端修改需单独部署，并绑定 D1 数据库 DB。
+[前端版本](https://bestcindy.github.io/agent-team-studio/revision.txt) · [Worker 地址](https://bestcindy.github.io/agent-team-studio/api-origin.txt)
+
+GitHub Pages 提供网页。Cloudflare Workers 运行 LangGraph、LangChain、MCP 中转和执行器连接服务，D1 保存任务检查点。GitHub Actions 在隔离环境中运行研发任务。三个部分共用本仓库的代码。
+
+### 首次部署
+
+1. 在 Cloudflare 的 Workers 和 Pages 页面确认已注册 workers.dev 子域名。此项目会发布名为 `agent-team-studio-api` 的 Worker，并创建或复用 D1 数据库 `agent-team-studio-runs`。首次发布前确认没有其他应用占用这两个名称。
+2. 在 GitHub 仓库的 [Actions 变量](https://github.com/bestCindy/agent-team-studio/settings/variables/actions) 添加 `CLOUDFLARE_ACCOUNT_ID`，填写目标 Cloudflare 账户 ID。
+3. 在 Cloudflare 创建仅限目标账户、具备 Workers Scripts 编辑与 D1 编辑权限的 API 令牌。将它存入 [Actions 密钥](https://github.com/bestCindy/agent-team-studio/settings/secrets/actions) 的 `CLOUDFLARE_API_TOKEN`。令牌只用于部署。无需在 CI 配置个人模型密钥。
+4. 将 Pages 发布来源设为 GitHub Actions。更新 main 或在 [Studio Pages](https://github.com/bestCindy/agent-team-studio/actions/workflows/pages.yml) 手动运行 main。PR 只构建和测试。
+5. 工作流先应用数据库迁移和部署 Worker，再用样例团队执行一步、读回 D1 进度并撤销，核对执行器地址后发布网页。将 Worker 的 `/api/health` 返回的 revision 与网页版本、部署提交 SHA 核对。
+
+### 运行与恢复
+
+- 如果检查失败，工作流不会发布新网页。若 Worker 已更新，检查失败不会自动回滚后端。修复后重新运行或通过回退提交重新部署。数据库变更须兼容上一版本。
+- 新数据库不含原服务的临时检查点。请在切换前结束进行中的任务。浏览器按站点保存团队和授权，换域名或设备后需重新配置。
 - Studio Cloud 工作流仅允许本仓库 main 的手动调度，由有权限的维护者发起。连接码留空时仅自检。仅仓库维护者可以用自己的细粒度令牌连接本仓库，权限限定为该仓库的 Actions 读写。
-- 浏览器按站点保存授权。更换域名或设备后需重新配置。切勿向聊天、源码或提交记录写入密钥。公开仓库的提交、PR 和工作流日志可供他人查看。真实执行时，选定源码和验证摘要会发送给 Studio 服务端及模型服务。
+- 切勿向聊天、源码或提交记录写入密钥。公开仓库的提交、PR 和工作流日志可供他人查看。真实执行时，选定源码和验证摘要会发送给 Studio 服务端及模型服务。

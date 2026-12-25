@@ -11,3 +11,6 @@ coverage/
 *.key
 *.sqlite*
 studio-session*.json
+
+wrangler.generated.json
+.wrangler/

@@ -5,7 +5,7 @@ import os from 'node:os'
 import {spawnSync,execFileSync} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
 import {createInterface} from 'node:readline/promises'
-const studio='https://team-studio-cc-82rx.xinycindy.chatgpt.site'
+const studio='https://studio-api.invalid'
 const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:4000000})
 const check=(b,msg)=>{if(!b)throw Error(msg)}
 const secret=/(?:sk-[\w-]{15,}|github_pat_[\w-]{18,}|gh[pousr]_[\w-]{18,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/
@@ -184,7 +184,7 @@ export function runnerApi(id,access,send=fetch,wait=ms=>new Promise(resolve=>set
 
 // Server-issued capabilities never enter GitHub event inputs. Only the locator is passed.
 export async function claimCloud(code,env=process.env,send=fetch){
- check(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY?.toLowerCase()==='bestcindy/agent-team-studio'&&env.GITHUB_REF==='refs/heads/main','只允许目标私有仓库的 main')
+ check(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY?.toLowerCase()==='bestcindy/agent-team-studio'&&env.GITHUB_REF==='refs/heads/main','只允许已绑定仓库的 main')
  check(/^(?:check|[0-9a-f-]{36}\.[0-9a-f]{32})$/.test(code),'连接码格式错误')
  const url=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL)
  url.searchParams.set('audience','studio:'+code)
