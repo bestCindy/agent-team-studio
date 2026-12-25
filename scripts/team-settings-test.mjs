@@ -169,7 +169,7 @@ test('Creation and send validate the correct team without leaking the token or s
  assert.equal(team().name,'新运营团队')
  assert.equal(team().repository,undefined)
 })
-test('Repository and commit precede planning, persisted source requests recover once and stay bounded',async()=>{
+test('Repository and commit precede planning, persisted source requests recover with distinct reads and stay bounded',async()=>{
  const r={t:preset(4),text:'主题切换按钮',offline:false,history:[],valid:[],i:0,requests:0,rework:0}
  const target=r.t.repository,head='1'.repeat(40)
  assert.throws(()=>initMaintenance(r,null,{...target,repo:'other/repo'}),/主仓库/)
@@ -195,7 +195,8 @@ test('Repository and commit precede planning, persisted source requests recover 
  await next({tasks:[{owner:'frontend',task:'新增按钮',dependencies:[]}]})
  await runMaintenance(r,'next',{},()=>assert.fail('Must inspect before coding'))
  const reads=r.maint.request.reads
- assert.deepEqual(reads.filter(x=>x.path==='studio.html').map(x=>x.find),['<header',':root','<script>'])
+ assert.equal(context().source.find(x=>x.path==='studio.html').text,'<header')
+ assert.deepEqual(reads.filter(x=>x.path==='studio.html').map(x=>x.find),['--sidebar:','restoreRunCheckpoints();draw()','function phoneTools('])
  assert.ok(!reads.some(x=>x.path==='test.mjs'))
  await sendReads()
  assert.equal(context().head,head)
@@ -203,10 +204,14 @@ test('Repository and commit precede planning, persisted source requests recover 
  await next(stalled)
  assert.equal(r.maint.request.op,'read')
  await sendReads()
+ const tried=r.maint.sourceRetry.tried
+ await next(stalled)
+ assert.ok(r.maint.request.reads.every(q=>!tried.includes(JSON.stringify([q.path,q.line,q.find]))))
+ await sendReads()
  await assert.rejects(next(stalled),/自动补读/)
  await next({read:[{path:'test.mjs'}]})
  await workspace({op:'read',error:'不可上传敏感或二进制文件'})
- assert.match(context().source.at(-1).error,/保护/)
+ assert.match(context().readErrors.at(-1).error,/保护/)
  await next({edits:[{path:'studio.html',before:'x',after:'y'}]})
  assert.equal(r.maint.request.op,'edit')
  assert.equal(r.maint.approval,undefined)

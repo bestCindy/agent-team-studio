@@ -272,3 +272,16 @@ test('An online workspace open starts the team connector before waiting',async()
  c.run.gitLaunch.since=Date.now()-140000
  assert.match(c.recoveryNotice(c.run),/云端执行器尚未连接.*2 分钟.*勿重复启动.*查看 GitHub 记录/)
 })
+
+test('Source lookup shows the live read count, deduplicates paths and avoids misleading settings advice',()=>{
+ const c=client([]),r=c.run
+ r.i=8
+ r.maint={reads:3,wait:'runner',request:{op:'read',reads:[{path:'studio.html'},{path:'studio.html'},{path:'<file>'}]}}
+ const message=c.recoveryNotice(r)
+ assert.match(message,/正在定位源码.*studio\.html、&lt;file.*第 3 轮读取 · 3 个片段/)
+ assert.doesNotMatch(message,/<file>/)
+ r.maint.wait=''
+ r.error='自动补读后仍无法定位源码'
+ assert.match(c.recoveryNotice(r),/无需粘贴源码/)
+ assert.doesNotMatch(c.recoveryNotice(r),/核对当前节点/)
+})
