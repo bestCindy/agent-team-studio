@@ -1,3 +1,4 @@
+import {collectEditor} from './editor.mjs'
 // Only ask the connected runner for excerpts from its own checkout. Anchors
 // are hints, never replacement text or line numbers from a different revision.
 const html='studio.html',mobile='studio-mobile.css'
@@ -52,7 +53,8 @@ function task(r,i){
 export function frontendReads(r){
  const text=task(r,8)
  const m=r.maint
- const targets=select({files:m.files,source:[]},[...hints(text),...relevant(text),header,palette,startup,phone,pages,menu],[],6)
+ collectEditor(m,m.source)
+ const targets=select({files:m.files,source:[]},[...relevant(text),...hints(text),header,palette,startup,phone,pages,menu],[],6)
  // Keep already matched targets at the end of the cache during an upgrade.
  prioritize(m.source,targets)
  return targets.filter(q=>!m.source.some(s=>matches(s,q)))
@@ -78,12 +80,28 @@ export function sourceRecovery(r,i,reason){
 // so the model can adjust its query without treating an empty excerpt as code.
 export function rememberSources(r,reads,source){
  const m=r.maint
+ if(r.i===8)collectEditor(m,[...m.source,...source])
  const hits=new Map(),misses=[]
  const previous=r.i===8&&source.some(item=>item.text)?prioritize(m.source,relevant(task(r,8)).slice(0,3)):m.source
  for(const item of [...previous,...source]){
   if(!item.text)continue
   const id=JSON.stringify([item.path,item.line])
-  hits.delete(id);hits.set(id,item)
+  // Adjacent line requests often return almost the same 5,200 characters.
+  // Collapse only verified overlaps; retain both ends of the requested code.
+  let merged=item
+  for(const [other,prior] of hits){
+   if(prior.path!==item.path||!prior.line||!item.line)continue
+   const [first,last]=prior.line<item.line?[prior,item]:[item,prior]
+   const offset=last.line-first.line
+   if(!offset||offset>5)continue
+   const prefix=first.text.split('\n',offset).join('\n')+'\n'
+   const tail=first.text.slice(prefix.length)
+   if(tail.length<256||!last.text.startsWith(tail)||prefix.length+last.text.length>6500)continue
+   hits.delete(other)
+   merged={...first,text:prefix+last.text}
+   break
+  }
+  hits.delete(id);hits.set(JSON.stringify([item.path,merged.line]),merged)
  }
  source.forEach((item,i)=>{
   if(!item.text)misses.push({path:item.path,find:reads[i]?.find,error:item.error||'该范围没有内容'})
