@@ -33,23 +33,30 @@ and require network access to the Studio backend. They do not invoke a model or 
   A lost browser response may require repeating a read-only query.
 - Only the current request receives the needed keys. Do not place secrets in
   prompts or tools. The public demo has no enterprise identity or tenant controls.
-- The main repository contains both the frontend and Worker source. Pages
-  publishes the static frontend only. The live Worker and D1 database run on
-  the separate Studio host. Deploy Worker changes there before publishing a
-  frontend that needs an updated API.
+- GitHub Pages serves the frontend. Cloudflare Workers hosts the API with
+  a D1 binding named DB. The release job resolves the account's workers.dev
+  subdomain, injects the same URL into the built HTML and downloadable runner,
+  and publishes api-origin.txt for the GitHub job. Unbound build artifacts
+  use the reserved .invalid suffix to avoid sending data to another service.
+- A release must pass a real graph checkpoint write and read against the new
+  Worker before Pages can deploy. The application uses a single D1 database
+  across deploys. The first cutover starts with an empty checkpoint store.
+- Studio Cloud verifies the runner against its pinned SHA-256 in the selected
+  main checkout before binding the published Worker origin. Only deployment
+  steps need the Cloudflare token. No token is embedded in a client artifact.
 
 ## Verification
 
 Use Node.js 24 and run `npm ci` followed by `npm test`. Tests build the Worker and
 exercise the graph with an in-memory SQLite adapter, mock model and MCP responses.
-Use `node scripts/build-pages.mjs` to produce the public frontend separately.
+Use `node scripts/build-pages.mjs` to build the static template. The deployment job binds its production URL.
 ## Studio 研发团队
 
 Open /#studio-team to select this workflow. In a live run, the browser advances
 LangGraph, while the separate runner has access only to its run state and the
 pending workspace operation. It cannot approve dispatch or publication.
 
-Start a task, download the runner and session file from the connection panel,
+For optional local execution, start a task, download the runner and session file from the connection panel,
 and run the following from the target branch of a trusted GitHub checkout on
 Linux or macOS with Node 24, Docker, Git and authenticated GitHub CLI.
 
