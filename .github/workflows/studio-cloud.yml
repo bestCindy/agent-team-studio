@@ -1,0 +1,44 @@
+name: Studio Cloud
+on:
+  workflow_dispatch:
+    inputs:
+      connection:
+        description: '只粘贴你自己在 Studio 生成的连接码，留空仅自检'
+        required: false
+        type: string
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+jobs:
+  studio:
+    if: github.repository == 'bestCindy/agent-team-studio' && github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Verify pinned runner
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 2 --max-time 30 https://team-studio-cc-82rx.xinycindy.chatgpt.site/studio-runner.mjs -o "$RUNNER_TEMP/studio.mjs"
+          echo "ef1b3831a51f9ac74156cd174675c31102158c2434c1451b092cd2d7f2f1a5c7  $RUNNER_TEMP/studio.mjs" | sha256sum -c -
+          docker pull -q node:24 || (docker pull -q mirror.gcr.io/library/node:24 && docker tag mirror.gcr.io/library/node:24 node:24)
+      - name: Check out private main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config --global credential.https://github.com.helper '!gh auth git-credential'
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git clone -q --single-branch -b main "https://github.com/$GITHUB_REPOSITORY.git" .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Prepare dependencies
+        run: |
+          if test -f package-lock.json; then
+            docker run --rm --cap-drop ALL --security-opt no-new-privileges -u "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e HOME=/tmp node:24 npm ci --ignore-scripts --no-audit --no-fund
+          fi
+      - name: Run Studio or self-check
+        env:
+          CONNECTION: ${{ inputs.connection }}
+          GH_TOKEN: ${{ github.token }}
+        run: node "$RUNNER_TEMP/studio.mjs" --cloud
