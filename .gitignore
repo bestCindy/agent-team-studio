@@ -1,7 +1,13 @@
 dist/
+
 node_modules/
+worker/runtime-core.generated.mjs
+worker/entry.generated.mjs
+coverage/
+
 .env
 .env.*
-!.env.example
-*.log
-.DS_Store
+*.pem
+*.key
+*.sqlite*
+studio-session*.json

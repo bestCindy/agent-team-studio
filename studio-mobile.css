@@ -1,0 +1,279 @@
+.welcome .row{flex-wrap:wrap;justify-content:center;margin-top:10px}
+/* Phone layout. The visual viewport follows the on-screen keyboard on iOS. */
+.phoneOnly{display:none}
+@media(max-width:860px){
+ :root{--topInset:env(safe-area-inset-top,0px);--bottomInset:env(safe-area-inset-bottom,0px);--barH:calc(56px + var(--topInset));--gutter:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+ body{position:fixed;top:var(--vt,0px);left:0;height:var(--vh,100dvh);display:flex;flex-direction:column;min-height:0}
+ body>*{min-width:0}
+ .phoneOnly{display:flex}
+ button,summary,select{touch-action:manipulation}
+ button:active:not(:disabled){transform:none}
+ button:focus-visible,summary:focus-visible{outline:2px solid #1671d3;outline-offset:-2px}
+ header{height:var(--barH);padding:var(--topInset) var(--gutter) 0;flex:none;grid-template-columns:1fr auto 1fr;gap:5px;background:#f7f7fa}
+ header .studioBrand svg{display:none}
+ header .studioBrand strong{font-size:0!important}
+ header .studioBrand strong:before{content:"Studio";font-size:17px;letter-spacing:-.4px}
+ header .toolbarMode{gap:1px;padding:2px;border:0;border-radius:11px}
+ header .toolbarMode button{min-height:40px;min-width:75px;padding:4px 11px;font-size:14px;border-radius:9px}
+ header .toolbarMode .longLabel{display:inline}
+ header .toolbarMode .shortLabel{display:none}
+ header .toolbarActions{display:none}
+ #mobileActions{margin-left:auto;justify-content:center;align-items:center;width:44px;height:44px;padding:0;color:#1169c9;background:none;box-shadow:none;border:0}
+ #mobileActions svg{display:block;width:26px;height:26px}
+ .mobile{height:48px;flex:none;gap:12px;padding:0 var(--gutter);background:#fafafc}
+ .mobile button{min-height:42px;font-size:14px;padding:6px 12px}
+ #workspace,main,main.open{width:100%;height:auto;flex:1;min-height:0;position:relative;overflow:hidden}
+ #workspace{margin:0;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ #workspace #rail{flex:none;overflow:visible;position:relative;z-index:4;max-height:none;padding:7px 12px;background:#f7f7fa}
+ #workspace .picker15{gap:8px}
+ #workspace #switchTeam,#designTeam{height:44px;max-width:100%;padding:6px 34px 6px 37px;font-size:16px;text-overflow:ellipsis;white-space:nowrap}
+ #workspace #fold15{height:44px;padding:6px 6px;min-width:64px;font-size:14px;color:#485162;gap:8px}
+ #workspace #roster15{position:absolute;left:0;right:0;top:100%;height:auto;max-height:calc(var(--vh,100dvh) - var(--barH) - 132px - var(--bottomInset));margin:0;background:#f7f7fa;padding:0 12px 16px;box-shadow:0 8px 19px #18263a1d;border-radius:0 0 18px 18px;overflow:auto;overscroll-behavior:contain}
+ #roster15 .memberRow .member15,#left .teamTree .member15,#roster15 .taskTree button{min-height:44px}
+ #roster15 .memberRow .member15 span,#left .teamTree .member15 span{font-size:15px}
+ #roster15 .member15 em[data-state]{font-size:12px}
+ #hideRoster{display:none}
+ #rail:not(.folded)+#hideRoster{display:block;position:absolute;inset:0;z-index:3;background:#1519224d;border:none;border-radius:0}
+ #room #fresh{min-height:40px;padding:6px 11px;font-size:14px;white-space:nowrap}
+ #room .roomtop{flex:none;padding:3px 14px;min-height:46px;gap:6px}
+ #counter{font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #counter:empty:before{content:"团队会话";font-size:14px;color:#505562}
+ #feed{padding:10px clamp(13px,4vw,24px) 18px;scroll-padding-block:14px;overflow-x:hidden}
+ #feed .welcome{padding:14px 0 12px}
+ #feed .welcome h1{font-size:clamp(21px,5.9vw,26px);line-height:1.32;margin-bottom:6px;letter-spacing:-.4px}
+ #feed .welcome p{font-size:15px;margin:0}
+ #room .preview13{border-radius:14px;padding:14px 15px;margin-top:18px}
+ #room .preview13 b{font-size:15px;line-height:1.6}
+ #room .preview13 .row{gap:6px;justify-content:flex-start}
+ #room .preview13 button{font-size:14px;min-height:44px;padding:6px 12px}
+ #dock{flex:none;margin:0 auto;padding:6px 10px max(9px,var(--bottomInset));background:#fff;box-shadow:0 -5px 12px #fff}
+ #composer{padding:7px 9px;border-radius:17px}
+ #composer>.row{gap:4px}
+ #room #composer #chat{min-height:42px;max-height:min(145px,calc(var(--vh,100dvh)*.27));margin:0;font-size:16px;line-height:1.5;overflow-y:auto;scroll-padding:5px}
+ #room #composer button:not(.primary){font-size:13px;min-height:44px;padding:5px}
+ #room #composer #send{font-size:15px;min-height:44px;min-width:72px;padding:7px 13px;border-radius:11px}
+ #composer #offlineSend{display:none}
+ #room #charge{font-size:11px;margin:5px 0 0;line-height:1.5;padding:0 2px}
+ #room #attention{max-height:calc(var(--vh,100dvh)*.40);overflow:auto;padding:0}
+ #room #attention:not(:empty){padding:6px 0}
+ #room #attention .row{gap:6px}
+ #room #attention button{font-size:14px;min-height:44px;padding:7px 11px;flex:1;white-space:normal;line-height:1.35}
+ #room #attention .row>b{flex:1 0 100%;font-size:14px}
+ #liveStrip{display:none;gap:6px;align-items:center}
+ #room.running #liveStrip{display:flex}
+ #room.running:not(.drafting) #composer,#room.running #charge{display:none}
+ #room #liveStrip button{font-size:14px;min-height:44px;min-width:44px;border:none;box-shadow:none;padding:4px 10px;color:#155fac}
+ #room #mobilePause{color:#4d5560}
+ #room.drafting #mobilePause{display:none}
+ #room.running #dock{box-shadow:none;border-top:1px solid #e4e6eb;padding-top:2px}
+ .typing body.chatMode #workspace:has(#chat:focus),html.composing body.chatMode #workspace{top:auto;position:relative;left:auto;right:auto;height:auto;z-index:0}
+ html.composing body.chatMode header,html.composing #workspace #rail,html.composing #room .roomtop,html.composing #room #charge,html.composing #room #attention:empty{display:none}
+ html.composing #workspace{padding-top:var(--topInset)}
+ html.composing #dock{padding-bottom:6px}
+ html.composing #composer>.row{flex-wrap:nowrap}
+ #room #doneTyping{display:none}
+ html.composing #room #doneTyping{display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:14px;min-width:44px;min-height:44px}
+ html.composing #room #example{display:none}
+ #feed>.unit{min-width:0;padding:10px 0}
+ #feed .unit>.row{flex-wrap:wrap;gap:7px}
+ #feed .unit>.row b{flex:1;min-width:80px;font-size:15px}
+ #feed .unit .events{font-size:14px;padding-left:12px;margin-left:10px}
+ #feed .unit .events summary,#feed .runPaper summary,#feed .plan13>summary{padding-block:10px;min-height:44px;line-height:1.55}
+ #feed .events pre,#feed .studioPre,#feed .taskExecutions,#feed .taskExecution,#feed .runPaper,#feed .plan13,#feed .planFields{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+ #feed .runPaper{max-height:none;overflow:visible;white-space:normal}
+ #feed .runPaper .studioPre{max-height:none;white-space:pre-wrap}
+ #feed .events>.runPaper{white-space:pre-wrap}
+ #feed .taskExecutions{margin:8px 0}
+ #feed .planHead{flex-wrap:wrap}
+ #feed .planField{grid-template-columns:64px minmax(0,1fr)}
+ #feed .planItem .planDependency{white-space:normal}
+ #feed .unit .row .state{flex:none}
+ #feed .receipt button{min-height:44px}
+
+ #canvas,#left{padding-bottom:max(16px,var(--bottomInset));overscroll-behavior:contain}
+ #canvas .bar{padding:8px 12px;flex-wrap:wrap;gap:7px}
+ #canvas .bar button,.mobile button,#left button.wide{min-height:44px}
+ #canvas .bar b{font-size:15px;overflow-wrap:anywhere}
+ #canvas .bar .row{gap:4px;flex-wrap:wrap}
+ #canvas .bar button{font-size:14px}
+ #canvas .studioFlow{padding:0 12px 18px;margin:12px auto}
+ #canvas .studioFlow .node{min-height:56px;height:auto;padding:11px}
+ #canvas .studioFlow .node .row{white-space:normal;overflow-wrap:anywhere}
+ #canvas .studioFlow .node small{font-size:14px;line-height:1.5;margin-top:3px}
+ #canvas .studioFlow .studioLabel{padding:8px 4px}
+ #canvas .studioFlow .studioFork{align-items:stretch;gap:9px}
+ #canvas .studioFork>div{display:flex;flex-direction:column;justify-content:flex-start;min-width:0}
+ #canvas .studioSkip{margin:auto 0}
+ #canvas .node .row span{min-width:0;overflow-wrap:anywhere}
+ #canvas .node .row span small{white-space:normal}
+ main.open #right{width:100%;max-width:none;inset:var(--vt,0px) 0 auto;height:var(--vh,100dvh);display:flex;flex-direction:column;padding:0;overflow:hidden;border:none;box-shadow:none}
+ main.open #right .phead,main.open #right .pfoot{flex:none;position:static;min-width:0;gap:8px}
+ main.open #right .phead{padding:calc(6px + var(--topInset)) var(--gutter) 6px}
+ main.open #right .phead .link{width:44px;height:44px;flex:none;border-radius:50%}
+ main.open #right .pfoot{padding:7px var(--gutter) max(7px,var(--bottomInset))}
+ main.open #right .pfoot button,#right .body button,dialog button{min-height:44px;font-size:14px;white-space:normal}
+ main.open #right .pfoot button{padding-inline:20px}
+ main.open #right .body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:15px;padding:14px max(16px,var(--gutter)) 24px}
+ #right .body label,dialog label{font-size:15px}
+ #right .body input:not([type=checkbox]),#right .body select,#left input,#left select,dialog input:not([type=checkbox]),dialog select{min-height:46px}
+ #right .body input:not([type=checkbox]),#right .body textarea,#right .body select,#left input,#left textarea,dialog input,dialog select,dialog textarea{font-size:16px}
+ #right .body textarea,dialog textarea,#left textarea{max-height:max(68px,calc(var(--vh,100dvh)*.38));min-height:68px;line-height:1.5}
+ .clipline{gap:5px;flex-wrap:wrap}
+ .clipline label{min-width:84px}
+ .clipline button{min-width:48px;flex:none}
+ .body .row,dialog .row,.pfoot{flex-wrap:wrap}
+ .body .row *,dialog .row *{min-width:0;overflow-wrap:anywhere}
+ #right .body .row[hidden]{display:none}
+ dialog[open]{position:fixed;inset:calc(var(--vt,0px) + var(--vh,100dvh)) auto auto 50%;transform:translate(-50%,-100%);width:min(100%,570px);max-width:100%;max-height:calc(var(--vh,100dvh) - var(--topInset) - 10px);margin:0;border:0;border-radius:20px 20px 0 0;padding:0 max(16px,var(--gutter)) max(16px,var(--bottomInset));overflow:auto;overscroll-behavior:contain;scroll-padding-block:68px 22px;-webkit-overflow-scrolling:touch;overflow-wrap:anywhere}
+ dialog[open]>.row:first-child{position:sticky;top:0;z-index:5;min-height:60px;background:#fafafb;border-bottom:1px solid #e2e4e9;gap:4px;margin:0 0 14px;padding:5px 0;flex-wrap:nowrap}
+ dialog[open]>.row:first-child h2{font-size:18px;line-height:1.4;flex:0 1 auto}
+ dialog[open]>.row:first-child button{min-width:58px;padding:4px 2px;flex:none}
+ dialog[open]>.row:first-child+hr{display:none}
+ dialog[open] .wide{font-size:15px}
+ dialog[open] .card,dialog[open] pre{white-space:pre-wrap;max-width:100%;overflow-wrap:anywhere}
+ dialog[open] .mobileMenu{display:grid;gap:10px}
+ dialog .mobileMenu button{min-height:48px;padding-inline:16px;text-align:left;font-size:16px}
+ dialog[open] .prCode{white-space:pre-wrap;word-break:break-word;background:#f0f1f4;padding:12px;border-radius:10px;font:14px/1.6 ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+ .prCode span{display:block;padding:0 3px}
+ .prCode .added{color:#056139;background:#d8f5e7}
+ .prCode .removed{color:#942620;background:#ffe0dc}
+ dialog[open] .prFooter{position:sticky;bottom:0;background:#fafafb;padding:10px 0 5px;display:flex;gap:9px;box-shadow:0 -6px 10px #fafafb}
+ .prFooter button{flex:1}
+ dialog[open] .prFooter .wide{margin:0}
+ dialog[open]:has(#opinion) #opinion{display:block;height:clamp(68px,calc(var(--vh,100dvh) - 274px),132px)}
+ dialog[open] .note{font-size:14px}
+}
+@media(max-width:365px){
+ header .toolbarMode button{padding:4px 7px;min-width:62px;font-size:13px}
+ header .studioBrand strong:before{font-size:15px}
+ #room #composer button:not(.primary){font-size:12px;padding-inline:3px}
+ #room #composer #send{min-width:59px;font-size:14px;padding:5px 9px}
+ #room .preview13 button{font-size:13px}
+ .mobile{gap:5px}
+ .mobile button{padding:6px 9px}
+}
+@media(max-width:860px) and (max-height:510px){
+ #feed .welcome{padding-top:5px}
+ #room .roomtop,#room #charge{display:none}
+ #room.running #liveStrip{display:none}
+ #room.running #dock{padding-top:0;padding-bottom:3px}
+ #room.running #dock:has(#attention:empty) #liveStrip{display:flex}
+ #room #attention .row>b{flex:auto}
+ #room #attention .row{flex-wrap:nowrap}
+ dialog[open]:has(#opinion)>.row:first-child{min-height:44px;margin:0;padding:0}
+ dialog[open]:has(#opinion) label{margin:6px 0 3px}
+ dialog[open]:has(#opinion) select{min-height:44px}
+ dialog[open]:has(#opinion) .prFooter{padding:6px 0 0}
+ main.open #right .phead{padding-block:3px}
+ main.open #right .pfoot{padding-block:3px}
+}
+@media(max-width:860px) and (prefers-reduced-motion:no-preference){
+ dialog[open]{animation:phoneSheet .16s ease-out}
+ @keyframes phoneSheet{from{opacity:.8;transform:translate(-50%,calc(-100% + 18px))}}
+}
+
+
+.reviewText{white-space:pre-wrap;line-height:1.65}
+
+/* Editable requirements share their draft between the thread and the review sheet. */
+.scopeFields{display:grid;min-width:0;gap:15px;white-space:normal;color:var(--ink);text-align:left;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+#feed .scopeFields{margin:16px 0 12px}
+.scopeHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scopeHeading strong{font-weight:650;font-size:17px}
+.scopeHeading span{color:#506174;font-size:13px;font-variant-numeric:tabular-nums}
+#attention [data-scope-count]{font-size:13px;font-weight:450;margin-left:7px}
+#feed .scopeFields .scopeSpec,.scopeFields .scopeSpec{margin:-9px 0 0;padding:0 0 5px;background:none;border:none;border-radius:0;border-bottom:1px solid #e1e4ea}
+.scopeFields .scopeSpec summary,#feed .scopeFields .scopeSpec summary{padding:6px 0;font-size:14px;font-weight:500;cursor:pointer;color:#1366b3}
+.scopeSpec .reviewText{padding:8px 0;color:#4e5560;font-size:14px}
+.scopeFields label.scopeField{display:grid;gap:8px;margin:0;font-size:15px;line-height:1.55;color:#252931;font-weight:550}
+.scopeField>span{display:flex;align-items:baseline;gap:9px}
+.scopeField b{flex:none;font-size:13px;color:#687386;font-weight:550;font-variant-numeric:tabular-nums}
+.scopeFields .scopeField textarea{display:block;box-sizing:border-box;border-radius:11px;background:white;border:1px solid #cdd2da;box-shadow:none;resize:vertical;margin:0;width:100%;min-height:72px;font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:normal;padding:10px 12px;scroll-margin-block:18px;overflow:auto}
+.scopeFields .scopeField textarea:focus{border-color:#2479df;box-shadow:0 0 0 3px #007aff1f;outline:none}
+.scopeFields .scopeField textarea[aria-invalid=true]{border-color:#bd4439}
+dialog[open] .scopeFooter{display:flex;flex-wrap:wrap;position:sticky;bottom:0;gap:9px;padding:10px 0 2px;background:#fafafb;box-shadow:0 -6px 10px #fafafb}
+.scopeFooter button{flex:1;min-height:44px}
+#scopeWarning:not(:empty){width:100%;font-size:14px;color:#aa281d}
+@media(max-width:860px){
+ #feed .unit:has(.scopeFields) .events{margin-left:0;padding-left:0;border:0}
+ #feed .unit:has(.scopeFields) .eventLine{display:none}
+ #room #attention .row button:has([data-scope-count]){margin:0}
+ html:has(#feed .scopeField textarea:focus) :is(header,#workspace #rail,#room .roomtop,#liveStrip){display:none}
+ html:has(#feed .scopeField textarea:focus) #workspace{padding-top:var(--topInset)}
+ dialog[open]:has(.scopeFields) .scopeField textarea{min-height:66px;height:76px}
+ dialog[open]:has(.scopeFields){scroll-padding-bottom:90px;padding-bottom:0}
+ dialog[open] .scopeFooter{padding:9px 0 max(10px,var(--bottomInset))}
+ html.typing dialog[open]:has(.scopeFields)>.row:first-child{min-height:46px;padding-block:0}
+ html.typing dialog[open] .scopeFooter{padding:6px 0;gap:5px}
+}
+
+.selfCare{margin:12px 0 16px;border:1px solid #d6e0ed;border-radius:13px;padding:14px 16px;background:#f3f7fc;color:#294969;line-height:1.55;font-size:15px;overflow-wrap:anywhere}
+.selfCare.issue{color:#684515;background:#fdf8ef;border-color:#e9dcc5}
+.selfCare strong{display:block;font-size:16px;font-weight:600}
+.selfCare p{margin:5px 0;color:var(--ink);white-space:pre-wrap}
+.selfCare span,.selfCare li{font-size:14px}
+.selfCare summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:550}
+.selfCare ol{margin:0;padding-left:20px}
+.selfCare li+li{margin-top:8px}
+
+/* Pending runs use the space normally occupied by New conversation. */
+#room:not(.running) #cancelRun,#room.running #fresh{display:none}
+#room #cancelRun,#room #feed .cancelRun{color:#b42324;white-space:nowrap;border:1px solid #e4caca;background:#fff;min-height:36px;padding:6px 12px;flex:none}
+#room #cancelRun:hover,#room #feed .cancelRun:hover{background:#fff5f4}
+#feed .receipt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#feed .receipt b{margin-right:auto}
+#feed .receipt button{margin:0}
+.cancelBrief{background:#f1f2f5;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.cancelBrief p{margin:5px 0 0;color:#474d58;line-height:1.55}
+.cancelActions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.cancelActions button{min-height:44px;padding:8px 18px}
+#dlg #confirmCancel{background:#bf272a;color:white;border-color:#b21f22}
+@media(max-width:860px){
+ #room #cancelRun,#room #feed .cancelRun{font-size:14px;min-height:44px}
+ #room #cancelRun{border:none;background:transparent;box-shadow:none;padding:6px 4px}
+ .cancelActions button{flex:1;font-size:16px}
+}
+#dlg .cloudActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 16px}
+#dlg .cloudActions>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:46px;padding:8px 3px;box-sizing:border-box;border-radius:11px;font-size:15px;font-weight:550;text-decoration:none;touch-action:manipulation}
+#dlg .cloudActions a.primary{color:white;background:#0876dc;border:1px solid #086ad1}
+#dlg .cloudActions a.primary:hover{background:#0962ba}
+#dlg .cloudSteps{padding-left:1.35em;line-height:1.55}
+#dlg .cloudSteps li+li{margin-top:6px}
+#dlg .cloudSteps li::marker{font-variant-numeric:tabular-nums;color:#566579}
+#dlg .cloudOptions{border-top:1px solid #dfe3ea}
+#dlg .cloudOptions summary{padding-block:12px;cursor:pointer;font-weight:500}
+#cloudResult:empty{display:none}
+.teamGithub{line-height:1.5;overflow-wrap:anywhere}
+.teamGithub .gitSetup{background:#f2f5fa;border-radius:12px;padding:12px 14px;margin:12px 0}
+.teamGithub .gitSetup a{color:#085fb9;font-weight:550;display:inline-block;padding:6px 0}
+.teamGithub .gitSetup p{margin:5px 0 0;font-size:14px}
+#dlg .teamGithub input{box-sizing:border-box;min-height:46px;width:100%;margin-top:6px;font-size:16px}
+#dlg .teamGithub button{min-height:45px;width:100%;margin-top:6px}
+.teamGithub .note{font-size:14px}
+#gitHint{color:#3c566e;font-size:14px;margin-bottom:6px}
+@media(max-width:860px){#teamGitTools{display:none}}
+
+/* Team-wide preferences live alongside the team picker in both views. */
+#teamPreferences,.teamPrefsLink{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;min-height:36px;width:100%;color:#48576c;font-size:14px}
+#teamPreferences svg{width:20px;height:20px}
+#dlg .teamGeneral{overflow-wrap:anywhere}
+.teamGeneral h3{font-size:15px;font-weight:620;margin:18px 0 8px}
+#dlg .teamGeneral input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
+#dlg .teamGeneral button{min-height:44px}
+#dlg .teamGeneral label{display:block;font-size:14px;margin:12px 0 5px}
+#generalError{color:#af281e}
+.repoRow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:12px;padding:14px;background:#f2f3f6;border-radius:11px;margin:12px 0 4px;font-size:14px;line-height:1.45}
+.repoRow strong{text-align:right;overflow-wrap:anywhere;font-weight:530}
+.repoRow span,#generalState,.repoHome,.repoRevision{color:#545e6f;font-size:14px}
+.repoHome,.repoRevision{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere;margin-top:12px}
+.repoHome .link{min-height:40px}
+.repoRevision{justify-content:flex-start}
+@media(max-width:860px){
+ #workspace #teamPreferences{width:44px;min-height:44px;padding:0;margin:0}
+ #teamPreferences span{display:none}
+ #workspace .picker15{gap:2px}
+ #workspace #fold15{max-width:37vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .repoHome{gap:0 5px;font-size:13px}
+ .repoHome .link{min-height:44px}
+}

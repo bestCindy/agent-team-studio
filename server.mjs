@@ -1,41 +1,41 @@
-// Local development adapter for the existing Fetch-compatible runtime.
-import { createServer } from 'node:http';
-import { Readable } from 'node:stream';
-import app from './dist/server/index.js';
+// Local-only development server. The database lives for the lifetime of the process.
+import {createServer} from 'node:http'
+import {Readable} from 'node:stream'
+import {readFileSync} from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+import app from './dist/server/index.js'
 
-const port = Number(process.env.PORT || 4173);
-const host = '127.0.0.1';
-const origin = 'http://' + host + ':' + port;
-
-createServer(async (req, res) => {
-  try {
-    const url = new URL(req.url, origin);
-    if (url.origin !== origin) {
-      res.writeHead(400).end('Invalid request URL');
-      return;
-    }
-    const method = req.method || 'GET';
-    const init = { method, headers: req.headers };
-    if (method !== 'GET' && method !== 'HEAD') {
-      // Bound local request bodies before forwarding them to the runtime.
-      const chunks = [];
-      let size = 0;
-      for await (const chunk of req) {
-        size += chunk.length;
-        if (size > 60000) {
-          res.writeHead(413).end('Request too large');
-          return;
-        }
-        chunks.push(chunk);
-      }
-      init.body = Buffer.concat(chunks);
-    }
-    const response = await app.fetch(new Request(url, init));
-    res.writeHead(response.status, Object.fromEntries(response.headers));
-    if (response.body && method !== 'HEAD') Readable.fromWeb(response.body).pipe(res);
-    else res.end();
-  } catch {
-    if (!res.headersSent) res.writeHead(500);
-    res.end('Internal server error');
+function localServer(){
+ const db=new DatabaseSync(':memory:')
+ db.exec(readFileSync(new URL('./drizzle/0000_team_runs.sql',import.meta.url),'utf8'))
+ const DB={prepare(sql){
+  return {bind(...args){
+   const statement=db.prepare(sql)
+   return {first:()=>statement.get(...args),run:()=>({meta:statement.run(...args)})}
+  }}
+ }}
+ const server=createServer(async(req,res)=>{
+  const origin='http://127.0.0.1:'+server.address().port
+  if(req.headers.host!==new URL(origin).host||req.headers.origin&&req.headers.origin!==origin||!req.url.startsWith('/')||req.url.startsWith('//'))return res.writeHead(403).end()
+  const options={method:req.method==='HEAD'?'GET':req.method,headers:req.headers}
+  if(!['HEAD','GET'].includes(req.method)){
+   let size=0
+   const chunks=[]
+   for await(const chunk of req.iterator({destroyOnReturn:false})){
+    size+=chunk.length
+    if(size>2000000){req.resume();return res.writeHead(413).end()}
+    chunks.push(chunk)
+   }
+   options.body=Buffer.concat(chunks)
   }
-}).listen(port, host, () => console.log('Agent Team Studio running at ' + origin));
+  const reply=await app.fetch(new Request(origin+req.url,options),{DB})
+  res.writeHead(reply.status,Object.fromEntries(reply.headers))
+  if(reply.body&&req.method!=='HEAD')Readable.fromWeb(reply.body).pipe(res)
+  else res.end()
+ })
+ server.on('close',()=>db.close())
+ return server
+}
+export const server=localServer().listen(Number(process.env.PORT||4173),'127.0.0.1',()=>{
+ console.log('Studio running at http://127.0.0.1:'+server.address().port)
+})

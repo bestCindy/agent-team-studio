@@ -1,0 +1,48 @@
+name: Studio Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-pages
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'bestCindy/agent-team-studio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:unit
+      - run: npm test
+      - run: npm run build:pages
+      - name: Verify exact source files
+        run: |
+          cmp studio.html dist/pages/index.html
+          cmp studio-mobile.css dist/pages/studio-mobile.css
+          printf '%s\n' "$GITHUB_SHA" > dist/pages/revision.txt
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/pages
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified frontend
+        id: deployment
+        uses: actions/deploy-pages@v4

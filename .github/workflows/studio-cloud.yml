@@ -12,7 +12,7 @@ permissions:
   pull-requests: write
 jobs:
   studio:
-    if: github.repository == 'bestCindy/agent-team-studio' && github.ref == 'refs/heads/main' && github.event.repository.private
+    if: github.repository == 'bestCindy/agent-team-studio' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -22,7 +22,7 @@ jobs:
           curl -fsS --retry 2 --max-time 30 https://team-studio-cc-82rx.xinycindy.chatgpt.site/studio-runner.mjs -o "$RUNNER_TEMP/studio.mjs"
           echo "ef1b3831a51f9ac74156cd174675c31102158c2434c1451b092cd2d7f2f1a5c7  $RUNNER_TEMP/studio.mjs" | sha256sum -c -
           docker pull -q node:24 || (docker pull -q mirror.gcr.io/library/node:24 && docker tag mirror.gcr.io/library/node:24 node:24)
-      - name: Check out private main
+      - name: Check out the selected commit on main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
