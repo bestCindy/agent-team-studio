@@ -151,3 +151,89 @@ test('The persisted graph reads the right excerpts before calling the model and 
  assert.equal(s.run.maint.request.op,'edit')
  assert.equal(s.run.maint.approval,undefined)
 })
+
+test('Overlapping reads preserve all verified insertion points and lead to a real isolated edit',async t=>{
+ const r=fixture(),m=r.maint
+ await next(r);await respond(r)
+ assert.equal(m.reads,1)
+ const text=fs.readFileSync(html,'utf8')
+ const palette=text.split('\n').findIndex(s=>s.includes('--sidebar:'))+1
+ const overlaps=[{path:html,line:palette-5},{path:html,line:palette-3}]
+ await next(r,{read:overlaps})
+ await respond(r)
+ assert.equal(m.source.filter(s=>s.text.includes('--sidebar:')).length,1)
+ const other=[{path:'scripts/send-chat-test.mjs'},{path:html,find:'function showRoom('},{path:html,find:'function draw('}]
+ await next(r,{read:other});await respond(r)
+ const snapshot=JSON.parse(prompt(r).text).workspace.editor
+ assert.deepEqual(Object.keys(snapshot.sites).sort(),['phoneMenu','startup','styles','toolbar'])
+ assert.match(snapshot.references.palette,/--sidebar:/)
+ assert.match(snapshot.references.mobile,/display:none/)
+ const stalled={decision:'blocked',feedback:'请补充 studio.html 源码'}
+ await next(r,stalled)
+ await respond(r)
+ const count=m.reads
+ await next(r,stalled)
+ assert.equal(m.reads,count)
+ assert.equal(m.request,null)
+ assert.equal(m.editor.draftOnly,true)
+ assert.match(prompt(r).role.prompt,/直接基于已给的插入点/)
+ await assert.rejects(next(r,stalled),/未返回可用修改/)
+ const edits=[
+  {site:'toolbar',insert:'<button id="sampleTheme" onclick="sampleToggle()">主题</button>'},
+  {site:'phoneMenu',insert:"\n  ['主题','sampleToggle()'],"},
+  {site:'styles',insert:'html.sampleDark{color-scheme:dark}'},
+  {site:'startup',insert:"function sampleToggle(){return document.documentElement.classList.toggle('sampleDark')}"},
+  {path:'scripts/sample-test.mjs',before:'',after:'export const expected = true\n'}
+ ]
+ await next(r,{decision:'pass',output:'临时验证',evidence:'当前工作副本',edits})
+ assert.equal(m.request.op,'edit')
+ assert.equal(m.approval,undefined)
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-sites-'))
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+ fs.writeFileSync(path.join(dir,html),text)
+ editsAt(dir,m.request.edits)
+ const edited=fs.readFileSync(path.join(dir,html),'utf8')
+ assert.ok(edited.includes('<div class="toolbarActions"><button id="sampleTheme"'))
+ assert.ok(edited.includes("['主题','sampleToggle()'],"))
+ assert.ok(edited.includes('html.sampleDark{color-scheme:dark}\n</style>'))
+ const script=edited.split('<script>')[1].split('</script>')[0]
+ assert.doesNotThrow(()=>new Function(script))
+ const classes=new Set()
+ const toggle=new Function('document',edits[3].insert+';return sampleToggle')({documentElement:{classList:{toggle(name){if(classes.delete(name))return false;classes.add(name);return true}}}})
+ assert.equal(toggle(),true);assert.equal(toggle(),false)
+ assert.equal(fs.readFileSync(html,'utf8'),text)
+ await runMaintenance(r,'workspace',{report:{op:'edit',tree:'c'.repeat(40),diff:'sample'}})
+ assert.equal(m.editor,undefined)
+ assert.equal(m.request.op,'unit')
+})
+test('Repeated reads cannot grant a site or reuse an invalidated source or another role',async()=>{
+ const r=fixture(),m=r.maint
+ await next(r);await respond(r)
+ const valid=structuredClone(m.editor)
+ const ask={read:[{path:html,find:'<div class="toolbarActions">'}]}
+ await next(r,ask)
+ assert.equal(m.editor.draftOnly,true)
+ assert.equal(m.reads,1)
+ const edit=item=>next(r,{decision:'pass',output:'修改',evidence:'片段',edits:[item]})
+ for(const item of [{site:'constructor',insert:'x'},{site:'fake',insert:'x'},{site:'toolbar',path:'other.js',insert:'x'},{site:'toolbar',insert:''},{site:'styles',before:'a',insert:'x'}]){
+  await assert.rejects(edit(item),/文件修改格式错误/)
+ }
+ m.editor.version='old'
+ await assert.rejects(edit({site:'toolbar',insert:'x'}),/文件修改格式错误/)
+ m.editor=structuredClone(valid)
+ delete m.editor.sites.phoneMenu
+ await next(r,ask)
+ assert.equal(m.request.op,'read')
+ await respond(r)
+ m.editor=structuredClone(valid)
+ r.text='优化搜索排序'
+ r.taskGraph[0].task=r.text
+ await next(r,ask)
+ assert.equal(m.request.op,'read')
+ await respond(r)
+ r.text='深色主题'
+ m.reads=8
+ await next(r,{read:[{path:html,line:600}]})
+ assert.equal(m.editor.draftOnly,true)
+ assert.equal(m.reads,8)
+})

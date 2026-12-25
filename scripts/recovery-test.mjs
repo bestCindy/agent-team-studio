@@ -285,3 +285,16 @@ test('Source lookup shows the live read count, deduplicates paths and avoids mis
  assert.match(c.recoveryNotice(r),/无需粘贴源码/)
  assert.doesNotMatch(c.recoveryNotice(r),/核对当前节点/)
 })
+
+test('Planning and editing problems give stage-specific guidance',()=>{
+ const c=client([]),r=c.run
+ r.i=7
+ r.error='专业分工重复或不支持'
+ assert.match(c.recoveryNotice(r),/尚未派工/)
+ r.i=8
+ r.error='读取次数达到上限'
+ assert.doesNotMatch(c.recoveryNotice(r),/核对当前节点/)
+ r.error=''
+ r.maint={editor:{draftOnly:true}}
+ assert.match(c.recoveryNotice(r),/正在生成修改方案/)
+})
