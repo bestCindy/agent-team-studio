@@ -16,12 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Verify pinned runner
-        run: |
-          set -euo pipefail
-          curl -fsS --retry 2 --max-time 30 https://team-studio-cc-82rx.xinycindy.chatgpt.site/studio-runner.mjs -o "$RUNNER_TEMP/studio.mjs"
-          echo "ef1b3831a51f9ac74156cd174675c31102158c2434c1451b092cd2d7f2f1a5c7  $RUNNER_TEMP/studio.mjs" | sha256sum -c -
-          docker pull -q node:24 || (docker pull -q mirror.gcr.io/library/node:24 && docker tag mirror.gcr.io/library/node:24 node:24)
       - name: Check out the selected commit on main
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,6 +26,20 @@ jobs:
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git clone -q --single-branch -b main "https://github.com/$GITHUB_REPOSITORY.git" .
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Verify the pinned runner and use the published API origin
+        run: |
+          set -euo pipefail
+          echo "d362d55b6e266ec3366dea88d78a837f15ba44802bb3050710e5740e99071ebd  scripts/studio-runner.mjs" | sha256sum -c -
+          curl --proto '=https' -fsS --retry 2 --max-time 30 https://bestcindy.github.io/agent-team-studio/api-origin.txt -o "$RUNNER_TEMP/api-origin.txt"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import {bindOrigin} from './scripts/cloudflare.mjs'
+          const dir = process.env.RUNNER_TEMP
+          const origin = fs.readFileSync(dir + '/api-origin.txt','utf8').trim()
+          const runner = bindOrigin(fs.readFileSync('scripts/studio-runner.mjs','utf8'), origin)
+          fs.writeFileSync(dir + '/studio.mjs', runner)
+          JS
+          docker pull -q node:24 || (docker pull -q mirror.gcr.io/library/node:24 && docker tag mirror.gcr.io/library/node:24 node:24)
       - name: Prepare dependencies
         run: |
           if test -f package-lock.json; then
